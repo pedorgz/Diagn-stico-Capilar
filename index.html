@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnóstico Capilar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #e6e6e6 100%);
+            height: auto;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        /* animação suave */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* LOGO */
+        .logo {
+            width: 100%;
+            text-align: center !important;
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            max-width: 200px;
+            display: block !important;
+            margin: 0 auto 20px auto !important;
+        }
+
+        /* Perguntas */
+        .question {
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* opções - agora cards com imagem */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 15px 8px;
+            border-radius: 12px;
+            margin-bottom: 0;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.18s;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .option .thumb {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 10px auto;
+        }
+
+        .option .label {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #000;
+        }
+
+        .option .more {
+            margin-top: auto;
+            background: transparent;
+            border: none;
+            color: #666;
+            text-align: left;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 6px 0;
+            align-items: center;
+            text-align: center;
+        }
+
+        .option:hover {
+            border-color: #000000;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .option.selected {
+            border-color: #000000;
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        /* barra de progresso */
+        .progress {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #000;
+            transition: width 0.3s ease;
+        }
+
+        /* botão */
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            background: #000;
+            color: #fff;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #e0e0e0;
+        }
+
+        /* resultado */
+        .result-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .result-screen h2 {
+            margin-bottom: 10px;
+        }
+
+        .result-screen p {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .whats-btn {
+            display: inline-block;
+            background: #000000;
+            padding: 14px 20px;
+            color: white;
+            font-size: 17px;
+            border-radius: 12px;
+            text-decoration: none;
+        }
+
+        .whats-btn:hover {
+            background: #2f2f2f;
+        }
+
+        .btn-site {
+            display: inline-block;
+            background: #ffffff;
+            padding: 14px 20px;
+            color: rgb(0, 0, 0);
+            font-size: 17px;
+            border-radius: 12px;
+            text-decoration: none;
+        }
+
+        .btn-site:hover {
+            background: #2f2f2f;
+            color: #fff;
+        }
+
+        .premium-black {
+            background: #000;
+            color: #fff;
+            padding: 30px 25px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px dashed rgba(255, 255, 255, 0.25);
+            box-shadow:
+                0 0 25px rgba(255, 255, 255, 0.08),
+                inset 0 0 35px rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(6px);
+            max-width: 350px;
+            margin: 20px auto;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Título */
+        .premium-black .cupom-titulo {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        /* Código */
+        .premium-black .cupom-codigo {
+            font-size: 50px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            margin: 15px 0;
+        }
+
+        /* Texto do cupom */
+        .premium-black .cupom-info {
+            font-size: 14px;
+        }
+
+        /* Modal (popup de detalhe) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .modal {
+            background: #fff;
+            color: #111;
+            max-width: 720px;
+            width: 100%;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal h3 {
+            margin: 0 0 8px 0;
+        }
+
+        .modal p {
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .modal .close {
+            display: inline-block;
+            background: #000;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            text-decoration: none;
+
+        }
+
+        /* Loader overlay */
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.45));
+        }
+
+        .loader-card {
+            width: 300px;
+            max-width: 90%;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            color: #fff;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .spinner {
+            width: 86px;
+            height: 86px;
+            margin: 12px auto 8px auto;
+            border-radius: 50%;
+            border: 6px solid rgba(255, 255, 255, 0.12);
+            border-top-color: #f3d07a;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 6px 30px rgba(243, 208, 122, 0.08);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-card p {
+            margin: 6px 0 0 0;
+            color: #fff;
+            opacity: 0.95;
+            font-weight: 600;
+        }
+
+        /* Container para Botões de navegação */
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            /* Espaço entre os botões */
+            margin-top: 15px;
+        }
+
+        .nav-buttons button {
+            flex: 1;
+            /* Faz os botões dividirem o espaço igualmente */
+            width: 50%;
+            /* Remove o width: 100% que estava na tag button */
+            margin-top: 0;
+            /* Remove a margem superior que estava na tag button */
+        }
+
+        /* Estilo para o botão Voltar (opcional, mas melhora a visualização) */
+        .nav-buttons .btn-back {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .nav-buttons .btn-back:hover {
+            background: #e0e0e0;
+        }
+
+        /* ================================
+                RESPONSIVIDADE
+        ================================ */
+
+        /* Smartphones pequenos */
+        @media (max-width: 520px) {
+
+            .question h2,
+            #resultado h2 {
+                font-size: 1.25rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .option .thumb {
+                height: 160px;
+                width: 160px;
+            }
+
+            .premium-black .cupom-codigo {
+                font-size: 34px;
+                letter-spacing: 3px;
+            }
+        }
+
+        /* Tablets */
+        @media (min-width: 600px) {
+            .container {
+                max-width: 600px;
+            }
+
+            .question,
+            #resultado {
+                padding: 35px;
+            }
+
+            .question h2,
+            #resultado h2 {
+                font-size: 1.7rem;
+            }
+        }
+
+        /* Desktop */
+        @media (min-width: 1024px) {
+            body {
+                display: flex;
+                justify-content: center;
+                padding: 40px 0;
+            }
+
+            .container {
+                max-width: 700px;
+            }
+
+            .question,
+            #resultado {
+                padding: 40px;
+            }
+
+            .question h2,
+            #resultado h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- LOGO -->
+        <div class="logo">
+            <img src="https://blog.prohair.com.vc/wp-content/uploads/2025/04/Logo-Prohair-Preta-1.png" alt="logo">
+        </div>
+
+        <!-- PROGRESSO -->
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- CAMPO NOME -->
+        <div id="stepName" class="question active">
+            <h2>Antes de começar, como posso te chamar?</h2>
+            <input id="nomeCliente" type="text" placeholder="Digite seu nome ou apelido"
+                style="width:100%;padding:14px;border-radius:12px;border:1px solid #ccc;font-size:15px;">
+            <button onclick="nextQuestion()">Continuar</button>
+        </div>
+
+        <!-- PERGUNTA 1 -->
+        <div id="q1" class="question">
+            <h2>Qual é a textura natural do seu cabelo?</h2>
+
+            <div class="options-grid">
+                <div class="option" data-value="liso"
+                    data-info="Seus fios caem retos da raiz às pontas, sem nenhuma ondulação visível.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2025/03/Chocolate-Quente.png"
+                        alt="Liso">
+                    <div class="label">Liso</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="cacheado"
+                    data-info="Seus fios formam espirais definidas ou têm um formato 'Z' apertado, com volume acentuado.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2025/03/Bronde-.png"
+                        alt="Cacheado/Crespo">
+                    <div class="label">Cacheado/Crespo</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="loiro"
+                    data-info="Seu cabelo é loiro natural ou passou por clareamento/mechas e pode precisar de neutralização de tons quentes.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2025/03/Loiro-Mel-e-Dourado.png"
+                        alt="Loiro">
+                    <div class="label">Loiro</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="quimica"
+                    data-info="Seus fios passaram por alisamento, permanente, ou relaxamento e precisam de reposição de massa e força.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2025/03/Marrom-Avela.png"
+                        alt="quimica">
+                    <div class="label">Com Química</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="colorido"
+                    data-info="Seus fios possuem coloração fantasia (vermelho, rosa, azul, etc.) ou tons escuros que exigem proteção da cor.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2025/03/BorgonhaAmora.png"
+                        alt="colorido">
+                    <div class="label">Colorido</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+            </div>
+
+            <div class="nav-buttons">
+                <button onclick="nextQuestion()">Próximo</button>
+            </div>
+        </div>
+
+        <!-- PERGUNTA 2 -->
+        <div id="q2" class="question">
+            <h2>Qual é a sua principal preocupação em relação ao seus cabelos?</h2>
+
+            <div class="options-grid">
+                <div class="option" data-value="cristalizacao"
+                    data-info="O cabelo está áspero ao toque, sem elasticidade e com falta de maleabilidade devido à ausência de água.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2024/04/OIP.jpeg"
+                        alt="Ressecamento">
+                    <div class="label">Ressecamento</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="nutricao_intensa"
+                    data-info="Seu cabelo absorve água rapidamente, mas seca muito rápido; possui frizz excessivo e as cutículas estão abertas">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/08/medium-shot-woman-giving-herself-scalp-massage-4-scaled.jpg"
+                        alt="porosidade">
+                    <div class="label">Porosidade</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="restauracao"
+                    data-info="O cabelo se rompe com facilidade ao pentear ou escovar, com pontas finas e espigadas.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/08/female-client-getting-her-hair-cut-hairdresser-scaled.jpg"
+                        alt="Quebra">
+                    <div class="label">Quebra dos fios</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="cachos_definidos"
+                    data-info="Os cachos estão sem forma, caindo, e o cabelo não consegue manter a curvatura natural.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/07/cuidados-com-cabelo-12163.avif"
+                        alt="cachos indefinidos">
+                    <div class="label">Cachos Indefinidos</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="reducao_frizz"
+                    data-info="A parte superior do cabelo e as pontas estão arrepiadas, com aspecto 'nuvem', geralmente por falta de água ou nutrição">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/08/closeup-profile-portrait-upset-astonished-woman-looking-her-dry-hair-having-problems-needs-change-shampoo-special-treatment-trichological-clinic-scaled.jpg"
+                        alt="frizz">
+                    <div class="label">Excesso de Frizz</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="recuperacao_danos"
+                    data-info="O cabelo está elástico, emborrachado ou com aspecto 'palha' após um processo de clareamento intenso">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/08/woman-getting-her-hair-dyed-by-hairstylist-home-1-scaled.jpg">
+                    <div class="label">Danos por descoloração</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="hidratação"
+                    data-info="O cabelo perdeu o brilho natural, parece sem vida e não reflete a luz adequadamente.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/08/beautiful-hair-process-keratin-treatment-2-scaled.jpg"
+                        alt="opaco">
+                    <div class="label">Opaco</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="pos_quimica"
+                    data-info="cabelo está fraco, fino ou com perda de massa após processos químicos de transformação (alisamentos ou permanentes).">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/05/65d3572463a62como-recuperar-cabelo-ressecado.jpg"
+                        alt="Dano por Química">
+                    <div class="label">Dano por Química</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="detox"
+                    data-info="O couro cabeludo e a raiz ficam pesados, brilhantes e sujos rapidamente, exigindo lavagem diária.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2024/05/artes-dist-5.png"
+                        alt="oleosidade">
+                    <div class="label">Oleosidade</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="fortalecimento"
+                    data-info="Você observa uma quantidade incomum de fios caindo da raiz (não quebra) ao longo do dia e após a lavagem.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/07/female-with-tangled-hair-scaled.jpg"
+                        alt="queda">
+                    <div class="label">Queda</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn-back" onclick="previousQuestion()">Voltar</button>
+                <button onclick="nextQuestion()">Próximo</button>
+            </div>
+        </div>
+
+        <!-- PERGUNTA 3 -->
+        <div id="q3" class="question">
+            <h2>Pensando no resultado ideal, qual é o principal objetivo que você quer atingir?</h2>
+
+            <div class="options-grid">
+                <div class="option" data-value="cristalizacao"
+                    data-info="O objetivo é selar as cutículas e repor aminoácidos, proporcionando uma reflexão de luz intensa e brilho máximo.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2025/05/image_fx-78.png"
+                        alt="Cristalização">
+                    <div class="label">Cabelos selados e com brilho espelhado</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="nutricao_intensa"
+                    data-info="Deseja a reposição de óleos e lipídios essenciais perdidos, que devolvem maciez profunda, peso e balanço aos fios.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/04/marrom-chocolate-1.jpeg"
+                        alt="Nutrição Intensa">
+                    <div class="label">Cabelos nutridos</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="restauracao"
+                    data-info="Busca reconstruir a estrutura interna da fibra capilar, aumentando a resistência contra a quebra e danos futuros">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/07/beautiful-keratin-treated-hair-1-scaled.jpg"
+                        alt="Restauração">
+                    <div class="label">Cabelos restaurados e mais resistentes
+                    </div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="cachos_definidos"
+                    data-info="O foco é ativar, modelar e manter a forma natural dos cachos e crespos, reduzindo o volume e o frizz indesejados.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/01/6f5e16351702d563216e80793746c0d7.jpg"
+                        alt="Cachos Definidos">
+                    <div class="label">Cachos Definidos</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="reducao_frizz"
+                    data-info="O objetivo é reduzir a eletricidade estática e as pontas arrepiadas, resultando em um cabelo mais liso, disciplinado e alinhado.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/02/linda-garota-com-cabelo-comprido-1-scaled.jpg"
+                        alt="Redução de Frizz">
+                    <div class="label">Cabelos com menos frizz e mais alinhados</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="recuperacao_danos"
+                    data-info="Deseja reparar danos severos causados por agressões externas ou químicas, devolvendo massa e vitalidade à fibra.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2024/04/loiro-mel-1.jpeg"
+                        alt="Recuperação de Danos">
+                    <div class="label">Cabelos recuperados e reestruturados</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="hidratacao"
+                    data-info="O foco é repor a umidade e a água perdidas, aliviando o ressecamento para um cabelo leve, sedoso e com brilho natural.">
+                    <img class="thumb" src="https://blog.prohair.com.vc/wp-content/uploads/2025/08/Image_fx-4.png"
+                        alt="Hidratação">
+                    <div class="label">Cabelos hidratados e com brilho</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="pos_quimica"
+                    data-info="Busca um tratamento específico para selar, nutrir e compensar a perda de massa e água causada por alisamentos ou colorações.">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/02/beautiful-model-with-long-smooth-flying-blonde-hair-isolated-dark-grey-studio-background-young-caucasian-model-with-well-kept-skin-hair-blowing-air-scaled.jpg"
+                        alt="Pós Química">
+                    <div class="label">Cabelos equilibrados e reparados após química</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+
+                <div class="option" data-value="fortalecimento"
+                    data-info="O objetivo é fortalecer a raiz e o bulbo capilar, estimulando o crescimento e reduzindo significativamente a queda (eflúvio).">
+                    <img class="thumb"
+                        src="https://blog.prohair.com.vc/wp-content/uploads/2024/08/medium-shot-woman-giving-herself-scalp-massage-2-scaled.jpg"
+                        alt="Fortalecimento">
+                    <div class="label">Cabelos fortalecidos e sem queda</div>
+                    <button class="more" type="button">Mais informações</button>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn-back" onclick="previousQuestion()">Voltar</button>
+                <button onclick="finalizar()">Ver Resultado</button>
+            </div>
+        </div>
+
+        <!-- RESULTADO -->
+        <div id="resultado" class="result-screen">
+            <div>
+                <h2>Olá <span id="nomeResultado"></span>, este resultado foi analisado com base nas suas respostas!</h2>
+            </div>
+
+            <img id="imagemResultado" src="" alt="Produto Indicado"
+                style="width:100%; max-width: 300px; height: auto; border-radius: 10px; margin: 10px auto 20px auto; display: block;">
+
+            <div>
+                <p id="textoResultado"></p>
+                <div class="cupom-box premium-black">
+                    <p class="cupom-titulo">VOCÊ GANHOU UM CUPOM EXCLUSIVO:</p>
+                    <p class="cupom-codigo">PROHAIR5</p>
+                    <p class="cupom-info">Use no site e ganhe <b>5% OFF</b> <br> em compras acima de R$49,99.</p>
+                    <a id="botaoProduto" class="btn-site" target="_blank">Ir Para o Site</a>
+                </div>
+            </div>
+
+            <div>
+                <p>Caso deseje mais informações sobre os produtos ou realizar seu pedido,<br>entre em contato com nossas
+                    consultoras de vendas pelo WhatsApp!</p>
+                <a id="botaoWhats" class="whats-btn" target="_blank">Clique Aqui</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL POPUP -->
+    <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <a href="#" class="close" id="modalClose">Fechar</a>
+            <h3 id="modalTitle">Mais informações</h3>
+            <div id="modalBody">
+                <p></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOADER -->
+    <div class="loader-overlay" id="loaderOverlay" aria-hidden="true">
+        <div class="loader-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loaderText">Analisando suas respostas...</p>
+        </div>
+    </div>
+
+    <script>
+        /* =======================================================
+           NOVA ESTRUTURA DE DADOS PARA PONDERAÇÃO E RESULTADO ÚNICO
+        ======================================================= */
+
+        // URLS OFICIAIS DAS LINHAS DE PRODUTO (Manter esta)
+        const urlLinhas = {
+            "Acqualift": "https://prohair.com.vc/compre-por-linha/linha-acqualifit/",
+            "Banana & Mel": "https://prohair.com.vc/compre-por-linha/linha-banana-e-mel/",
+            "BB Cream": "https://prohair.com.vc/compre-por-linha/linha-bb-cream/",
+            "Extreme Power": "https://prohair.com.vc/compre-por-linha/linha-extreme-power/",
+            "Magic Apple": "https://prohair.com.vc/compre-por-linha/linha-magic-apple/",
+            "Nano S.O.S": "https://prohair.com.vc/compre-por-linha/linha-nano-s-o-s/",
+            "Ouro 24K": "https://prohair.com.vc/compre-por-linha/linha-ouro-24k/",
+            "Plástica dos Fios": "https://prohair.com.vc/compre-por-linha/linha-plastica-dos-fios/",
+            "Quelantus": "https://prohair.com.vc/compre-por-linha/linha-quelantus/",
+            "Classic": "https://prohair.com.vc/compre-por-linha/progrowth/linha-classic/"
+        };
+
+
+        /* ============================
+            1. MAPA DE PONTUAÇÃO (PESOS)
+           Q1=Peso 1 | Q2=Peso 3 | Q3=Peso 2
+        ============================ */
+        const PESOS_PERGUNTAS = {
+            // Pergunta 1: Textura Natural (Peso 1)
+            q1: {
+                'cacheado': { 'Banana & Mel': 1, 'Extreme Power': 3 },
+                'liso': { 'Acqualift': 1, 'BB Cream': 1, 'Classic': 1 },
+                'loiro': { 'Nano S.O.S': 2, 'Magic Apple': 2 },
+                'quimica': { 'Banana & Mel': 1, 'Plástica dos Fios': 2 },
+                'colorido': { 'Banana & Mel': 1, 'Magic Apple': 3, 'Nano S.O.S': 1 },
+            },
+
+            // Pergunta 2: Principal Preocupação (Peso 3 - Maior Fator)
+            q2: {
+                'cristalizacao': { 'Acqualift': 1, 'Ouro 24K': 1, 'Banana & Mel': 1 }, // Ressecamento
+                'nutricao_intensa': { 'Banana & Mel': 3, 'BB Cream': 1, 'Ouro 24K': 1, 'Classic': 1 }, // Porosidade
+                'restauracao': { 'Nano S.O.S': 3, 'BB Cream': 1 }, // Quebra dos Fios
+                'cachos_definidos': { 'Extreme Power': 3, 'Banana & Mel': 1 }, // Cachos Indefinidos
+                'reducao_frizz': { 'Magic Apple': 3 }, // Excesso de Frizz
+                'recuperacao_danos': { 'Magic Apple': 2, 'Nano S.O.S': 2 }, // Danificados
+                'hidratacao': { 'Ouro 24K': 3, 'Acqualift': 1, 'Banana & Mel': 1 }, // Opaco
+                'pos_quimica': { 'Plástica dos Fios': 3, 'Magic Apple': 1 }, // Dano por Química
+                'detox': { 'Classic': 1, 'BB Cream': 2, 'Acqualift': 1 }, // Oleosidade/Detox
+                'fortalecimento': { 'Classic': 3 } // Queda
+            },
+
+            // Pergunta 3: Objetivo Ideal (Peso 2)
+            q3: {
+                'cristalizacao': { 'Acqualift': 2 },
+                'nutricao_intensa': { 'Banana & Mel': 2 },
+                'restauracao': { 'Nano S.O.S': 2 },
+                'cachos_definidos': { 'Extreme Power': 3 },
+                'reducao_frizz': { 'Magic Apple': 2 },
+                'recuperacao_danos': { 'Nano S.O.S': 2 },
+                'hidratacao': { 'Ouro 24K': 2 },
+                'pos_quimica': { 'Plástica dos Fios': 2 },
+                'fortalecimento': { 'Classic': 2 }
+            }
+        };
+
+        /* ============================
+            2. MAPA DE RESULTADO (Texto e Imagem)
+           Use URLs de imagens chamativas aqui
+        ============================ */
+        const RESULTADO_LINHAS = {
+            'Acqualift': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>Acqualift</b>. Esta linha é focada em repor a água e os aminoácidos essenciais, ideal para o ressecamento e para selar o brilho. Prepare-se para fios macios, leves e com vitalidade.",
+                imagem: "https://acdn-us.mitiendanube.com/stores/002/397/959/categories/banner-categoria-3d84daab56d3dbf98b17400520887442-1920-1920.jpg"
+            },
+            'Banana & Mel': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>Banana & Mel</b>. Perfeita para nutrição intensa, ela irá combater a porosidade e o ressecamento, devolvendo maciez, brilho e elasticidade aos seus fios.",
+                imagem: "https://acdn-us.mitiendanube.com/stores/002/397/959/categories/banner-categoria-banana-e-mel-aac08f787a2bba4b9317389431526029-1920-1920.jpg"
+            },
+            'BB Cream': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>BB Cream</b>. Ela é a solução completa para cabelos que precisam de restauração e força, reconstruindo a fibra e protegendo contra futuros danos.",
+                imagem: "https://acdn-us.mitiendanube.com/stores/002/397/959/categories/banner-categoria-379ee71b256ad104bd17393729688688-1920-1920.jpg"
+            },
+            'Extreme Power': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>Extreme Power</b>. O tratamento essencial para quem busca cachos definidos, com frizz controlado e a curvatura mantida, sem pesar nos fios.",
+                imagem: "https://acdn-us.mitiendanube.com/stores/002/397/959/categories/banner-categoria-1d60a3561ecf71e71a17392190157067-1920-1920.jpg"
+            },
+            'Magic Apple': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>Magic Apple</b>. Ela é ideal para quem deseja uma redução significativa de frizz e um alinhamento perfeito, devolvendo a suavidade e o brilho intenso.",
+                imagem: "https://acdn-us.mitiendanube.com/stores/002/397/959/categories/banner-categoria-725f9647fb9bec8b2817398005606990-1920-1920.jpg"
+            },
+            'Nano S.O.S': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>Nano S.O.S</b>. Esta linha atua na reconstrução profunda de cabelos frágeis e quebradiços, recuperando a força e integridade da fibra capilar.",
+                imagem: "https://acdn-us.mitiendanube.com/stores/002/397/959/categories/banner-categoria-36a39b6ec85ddc957d17392992062707-1920-1920.jpg"
+            },
+            'Ouro 24K': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>Ouro 24K</b>. Se o seu desejo é ter cabelos opacos transformados em fios com brilho espelhado e sedosidade, esta é a sua linha de tratamento.",
+                imagem: "https://acdn-us.mitiendanube.com/stores/002/397/959/categories/banner-categoria-a17d4b53ff2fc46fa317391915972984-1920-1920.jpg"
+            },
+            'Plástica dos Fios': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>Plástica dos Fios</b>. Perfeita para realinhar e selar as cutículas, especialmente após processos químicos, garantindo maciez e controle.",
+                imagem: "https://acdn-us.mitiendanube.com/stores/002/397/959/categories/banner-plastica-b365d62235d69de3c717652915488847-1920-1920.jpg"
+            },
+
+            'Classic': {
+                texto: "Parabéns! O seu diagnóstico aponta para a linha <b>Classic</b>. Esta linha é voltada para o fortalecimento da raiz, redução da queda e estímulo do crescimento saudável e contínuo dos seus fios.",
+                imagem: "https://blog.prohair.com.vc/wp-content/uploads/2025/12/BANNERS-ROTATIVOS-CLASSIC-TERAPIA-CAPILAR-LANCAMENTO.jpg"
+            }
+        };
+
+
+        /* ============== VARS E CONTROLE DE FLUXO ============== */
+
+        let respostas = {
+            nome: "",
+            pergunta1: "",
+            pergunta2: "",
+            pergunta3: ""
+        };
+
+        let etapa = 0;
+        const totalEtapas = 3;
+
+        /* ============================
+               SISTEMA DE SELEÇÃO
+        ============================ */
+
+        document.querySelectorAll(".option").forEach(opt => {
+            opt.addEventListener("click", () => {
+                const parent = opt.parentElement;
+                parent.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+                opt.classList.add("selected");
+            });
+        });
+
+        // abre modal com o texto do data-info quando clicar em "Mais informações"
+        document.querySelectorAll(".option .more").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const opt = btn.closest(".option");
+                const info = opt.dataset.info || "";
+                openModal(opt.querySelector(".label").innerText, info);
+            });
+        });
+
+        /* =============================
+              AVANÇAR ENTRE PERGUNTAS
+        ============================= */
+
+        function nextQuestion() {
+
+            if (etapa === 0) {
+                let nome = document.getElementById("nomeCliente").value.trim();
+                if (nome === "") {
+                    alert("Digite seu nome!");
+                    return;
+                }
+                respostas.nome = nome;
+            }
+
+            if (etapa >= 1 && etapa <= 3) {
+                let selecionado = document.querySelector(`#q${etapa} .selected`);
+                if (!selecionado) {
+                    alert("Selecione uma opção.");
+                    return;
+                }
+                respostas[`pergunta${etapa}`] = selecionado.dataset.value;
+            }
+
+            document.querySelector(".question.active").classList.remove("active");
+
+            etapa++;
+
+            if (etapa <= 3) {
+                document.getElementById(`q${etapa}`).classList.add("active");
+            }
+
+            atualizarProgresso();
+
+            scrollToTop();
+        }
+
+        /* =============================
+      VOLTAR ENTRE PERGUNTAS
+============================= */
+        function previousQuestion() {
+            // Garante que não volte antes da tela de nome (etapa 0)
+            if (etapa <= 1) {
+                // Se estiver na Q1, volta para a tela de nome
+                etapa = 0;
+            } else {
+                // Se estiver em Q2 ou Q3, volta uma etapa
+                document.querySelector(".question.active")?.classList.remove("active");
+                etapa--;
+            }
+
+            // Esconde a tela atual e mostra a anterior
+            if (etapa === 0) {
+                document.getElementById("stepName").classList.add("active");
+            } else {
+                document.getElementById(`q${etapa}`).classList.add("active");
+            }
+
+            atualizarProgresso();
+
+            scrollToTop();
+        }
+
+        /* =============================
+      FUNÇÃO DE SCROLL
+============================= */
+        function scrollToTop() {
+            // Rola suavemente para o topo do container (onde o usuário espera ver o título/botões)
+            const container = document.querySelector('.container');
+            if (container) {
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        /* ============================
+                PROGRESSO
+        ============================ */
+
+        function atualizarProgresso() {
+            if (document.getElementById("resultado").style.display === "block") {
+                document.getElementById("progressBar").style.width = "100%";
+                return;
+            }
+            const progress = ((etapa) / totalEtapas) * 100;
+            document.getElementById("progressBar").style.width = progress + "%";
+        }
+
+        /* ============================
+                FINALIZAR (NOVA LÓGICA DE PONDERAÇÃO)
+        ============================ */
+
+        function finalizar() {
+
+            let selecionado = document.querySelector(`#q3 .selected`);
+            if (!selecionado) {
+                alert("Selecione uma opção.");
+                return;
+            }
+
+            showLoader();
+            setTimeout(() => {
+                hideLoader();
+                processFinalization();
+            }, 1400);
+        }
+
+        // Função que calcula a linha vencedora
+        function processFinalization() {
+
+            let selecionado = document.querySelector(`#q3 .selected`);
+            respostas.pergunta3 = selecionado.dataset.value;
+
+            // 1. Inicializa o contador de pontos para todas as linhas
+            let pontuacoes = {};
+            for (const linha in urlLinhas) {
+                pontuacoes[linha] = 0;
+            }
+
+            // 2. Calcula a pontuação para cada pergunta (CORRIGIDO)
+            for (const qKey in PESOS_PERGUNTAS) {
+                // 1. Constrói a chave correta ('pergunta1', 'pergunta2', 'pergunta3')
+                const numeroPergunta = qKey.replace('q', '');
+                const chaveResposta = 'pergunta' + numeroPergunta;
+
+                // 2. Coleta o valor da resposta (ondulado, cristalizacao, etc.)
+                const respostaValue = respostas[chaveResposta];
+
+                // O qKey aqui é o 'q1', 'q2', 'q3' (a chave do mapa de pesos)
+                // Se respostaValue for válido e a chave existir no mapa de pesos...
+                if (PESOS_PERGUNTAS[qKey][respostaValue]) {
+                    const pesos = PESOS_PERGUNTAS[qKey][respostaValue];
+                    for (const linha in pesos) {
+                        // Adiciona a pontuação ponderada
+                        pontuacoes[linha] += pesos[linha];
+                    }
+                }
+            }
+
+
+            // 3. Encontra a linha com a maior pontuação (Lógica Corrigida e Aprimorada)
+
+            let linhaFinal = '';
+            let maxPontuacao = -1;
+
+            // 3.1. Encontra a pontuação máxima
+            for (const linha in pontuacoes) {
+                if (pontuacoes[linha] > maxPontuacao) {
+                    maxPontuacao = pontuacoes[linha];
+                }
+            }
+
+            // 3.2. Filtra todas as linhas que atingiram a pontuação máxima
+            let vencedores = [];
+            for (const linha in pontuacoes) {
+                // Usa o ponto de corte: a pontuação deve ser igual à pontuação MÁXIMA E maior que zero.
+                if (pontuacoes[linha] === maxPontuacao && maxPontuacao > 0) {
+                    vencedores.push(linha);
+                }
+            }
+
+            // 3.3. Define o resultado final
+            if (vencedores.length > 0) {
+                // Se houver um ou mais vencedores, escolhe o primeiro para desempate (que aparece primeiro no urlLinhas)
+                linhaFinal = vencedores[0];
+            } else {
+                // Fallback: Se não houver nenhuma pontuação positiva, usa 'Acqualift'
+                linhaFinal = 'Banana & Mel';
+            }
+
+            /* ===========================
+                APLICAÇÃO DO RESULTADO FINAL
+            ============================ */
+
+            const resultadoInfo = RESULTADO_LINHAS[linhaFinal];
+            const urlProduto = urlLinhas[linhaFinal];
+
+            // Coloca o nome da cliente no H2
+            document.getElementById("nomeResultado").innerText = respostas.nome;
+
+            // 1. Aplica o link e o texto
+            document.getElementById("botaoProduto").href = urlProduto;
+            document.getElementById("textoResultado").innerHTML = resultadoInfo.texto;
+
+            // 2. Adiciona a imagem no resultado
+            document.getElementById("imagemResultado").src = resultadoInfo.imagem;
+
+            // 3. Sistema de Atendente e Mensagem do WhatsApp
+            const atendentes = ["5512988085893", "5512997995991", "5512996861224"];
+            const numeroEscolhido = atendentes[Math.floor(Math.random() * atendentes.length)];
+
+            let msg = `Oi! Meu nome é ${respostas.nome} e meu diagnóstico indicou a linha ${linhaFinal}. Gostaria de mais detalhes.`;
+
+            document.getElementById("botaoWhats").href =
+                `https://wa.me/${numeroEscolhido}?text=${encodeURIComponent(msg)}`;
+
+            // 4. Mostra tela final
+            document.querySelector(".question.active")?.classList.remove("active");
+            document.getElementById("resultado").style.display = "block";
+
+            atualizarProgresso();
+
+            scrollToTop();
+        }
+
+
+        /* formata textos (função mantida) */
+        function formatar(t) {
+            return t.replace(/_/g, " ").replace(/\b\w/g, x => x.toUpperCase());
+        }
+
+        /* ===========================
+           MODAL HELP
+        ============================ */
+
+        const modalOverlay = document.getElementById("modalOverlay");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalBody = document.getElementById("modalBody");
+        const modalClose = document.getElementById("modalClose");
+
+        function openModal(title, html) {
+            modalTitle.innerText = title || "Detalhes";
+            modalBody.innerHTML = "<p>" + (html || "") + "</p>";
+            modalOverlay.style.display = "flex";
+            modalOverlay.setAttribute("aria-hidden", "false");
+        }
+
+        function closeModal() {
+            modalOverlay.style.display = "none";
+            modalOverlay.setAttribute("aria-hidden", "true");
+        }
+
+        modalClose.addEventListener("click", (e) => {
+            e.preventDefault();
+            closeModal();
+        });
+
+        modalOverlay.addEventListener("click", (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeModal();
+        });
+
+        /* ===========================
+           LOADER CONTROL
+        ============================ */
+
+        const loaderOverlay = document.getElementById("loaderOverlay");
+        const loaderText = document.getElementById("loaderText");
+
+        function showLoader(text) {
+            loaderText.innerText = text || "Analisando suas respostas...";
+            loaderOverlay.style.display = "flex";
+            loaderOverlay.setAttribute("aria-hidden", "false");
+        }
+
+        function hideLoader() {
+            loaderOverlay.style.display = "none";
+            loaderOverlay.setAttribute("aria-hidden", "true");
+        }
+
+        /* ===========================
+           Inicialização
+        ============================ */
+
+        (function init() {
+            // Inicializa o progresso
+            atualizarProgresso();
+        })();
+    </script>
+
+</body>
+
+</html>
